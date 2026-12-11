@@ -94,6 +94,29 @@ Performs file synchronization backup to a remote SSH host using rsync.
 - `SSH_USER` - SSH username
 - `SSH_HOST` - Remote host address
 
+### Deployment
+
+#### `deploy.sh`
+Synchronizes a local directory to a remote host, then restarts its Docker Compose project.
+For example:
+```bash
+export SSH_USER=ubuntu
+export SSH_HOST=paweldywan.com
+export SSH_PORT=22 # Replace with your SSH port if different
+export DEPLOY_SRC=/mnt/c/Users/pawel/source/repos/MonthlyReport/MonthlyReport.Server/bin/Release/net10.0/publish
+export DEPLOY_DEST='~/docker/monthly-report/app'
+export DEPLOY_COMPOSE_DIR='~/docker/monthly-report'
+
+./deploy.sh --exclude='/puppeteer/' --exclude='/\puppeteer/'
+```
+
+Use `--exclude PATTERN` repeatedly for rsync exclude patterns. No exclusions are
+applied by default. **Warning:** `--delete` removes destination files not present
+in the source, except excluded files. Check the destination and exclusions
+carefully before deploying. The Compose restart runs only after a successful sync.
+The remote host needs Docker Compose; both hosts need a version of rsync that
+supports `--protect-args`.
+
 ## Environment Variables
 
 Create a `.env` file or export the following variables before running the scripts:
@@ -110,7 +133,7 @@ export BACKUP_DEST=/path/on/remote/server
 
 - Bash shell
 - SSH client
-- `rsync` (for backup.sh)
+- `rsync` (for backup.sh and deploy.sh)
 - `ss` (net-tools) - usually pre-installed
 - `htop` (for state.sh)
 - `journalctl` (systemd)
